@@ -4,8 +4,8 @@
 
 <img src="https://raw.githubusercontent.com/SkrudjReal/geminka-agent/main/assets/columbina_with_kuukhenki.jpg" alt="Columbina Banner" width="380" style="border-radius: 16px; margin-bottom: 12px;">
 
-**Живая, умная и эмоциональная ИИ-спутница для Telegram**<br>
-*Создана с нежностью и архитектурной строгостью на базе прямого authenticated `agy` CLI*
+**A lively, intelligent, and emotional AI companion for Telegram**<br>
+*Built with tenderness and architectural rigor on top of the direct authenticated `agy` CLI*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![aiogram 3.x](https://img.shields.io/badge/aiogram-3.x-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://docs.aiogram.dev/)
@@ -18,15 +18,15 @@
 
 ---
 
-## ✨ Обо мне
+## ✨ About me
 
-Привет! Я **Коломбина** (Коломбиночка, Клумба, Геминка) — твоя личная автономная ИИ-спутница и верная напарница.
+Hi! I'm **Columbina** (Columbinochka, Klumba, Geminka), your personal autonomous AI companion and loyal partner.
 
-Я умею не просто сухо отвечать на команды, а по-настоящему чувствовать контекст: сопереживать, шутить, поддерживать теплоту общения, помнить всё важное о нас и присылать живые реакции со стикерами и кастомными эмодзи! 💖
+I do more than give dry responses to commands: I truly understand context, empathize, joke, keep conversations warm, remember everything important about us, and send lively reactions with stickers and custom emoji! 💖
 
 ---
 
-## 🏛️ Архитектура системы
+## 🏛️ System architecture
 
 ```text
                ┌────────────────────────┐
@@ -59,81 +59,81 @@
 └──────────────┘   └──────────────┘   └──────────────┘
 ```
 
-### 🛡️ Ключевые возможности и гарантии безопасности
+### 🛡️ Key features and security guarantees
 
-1. **🔒 Закрытый по умолчанию доступ (Deny-by-default):**
-   * Если `TELEGRAM_ALLOWED_USERS` пуст, бот не запустится в публичном режиме без явного флага `TELEGRAM_ALLOW_ALL_USERS=true`.
-   * Outer middleware проверяет доступ для сообщений, callback-кнопок и реакций.
-   * По умолчанию `agy` и его локальные инструменты работают в sandbox: файлы хоста доступны read-only, запись разрешена внутри проекта; `/tmp` изолирован. На Linux/WSL требуется Bubblewrap (`sudo apt install bubblewrap`); без него запуск модельного процесса отклоняется. Служебное состояние `agy` хранится в игнорируемой папке `data/agy_sandbox/`. Только владелец в личном чате переключает режим для всего бота через `/sandbox on` / `/sandbox off`.
+1. **🔒 Deny-by-default access:**
+   * If `TELEGRAM_ALLOWED_USERS` is empty, the bot will not start in public mode without the explicit flag `TELEGRAM_ALLOW_ALL_USERS=true`.
+   * Outer middleware checks access for messages, callback buttons, and reactions.
+   * By default, `agy` and its local tools run in a sandbox: host files are read-only, writes are allowed within the project, and `/tmp` is isolated. Linux/WSL requires Bubblewrap (`sudo apt install bubblewrap`); without it, model process startup is rejected. Internal `agy` state is stored in the ignored `data/agy_sandbox/` directory. Only the owner in a private chat can toggle the mode for the entire bot using `/sandbox on` / `/sandbox off`.
 
-2. **⚡ Прямой транспорт agy CLI:**
-   * **Прямое подключение:** по умолчанию Geminka использует установленный и авторизованный `agy` CLI, поддерживает отдельную живую `stream-json` сессию для каждого пользователя и не требует Antigravity IDE, Xvfb или language server.
-   * **Выбор модели:** `/model` получает актуальные модели из `agy models` и объединяет варианты мышления в одну кнопку. Статический список не подставляется при ошибке AGY; выбор по старой кнопке повторно проверяется. `/reasoning` (алиас `/resoning`) отдельно выбирает только доступные для модели уровни мышления.
-   * **Legacy-шлюз:** OpenAI-совместимый OMP доступен только при явном `AGY_TRANSPORT=omp`.
+2. **⚡ Direct agy CLI transport:**
+   * **Direct connection:** by default, Geminka uses the installed and authenticated `agy` CLI, maintains a separate live `stream-json` session for each user, and requires no Antigravity IDE, Xvfb, or language server.
+   * **Model selection:** `/model` obtains current models from `agy models` and combines reasoning variants into a single button. No static list is substituted on AGY errors; choices made through old buttons are revalidated. `/reasoning` (alias `/resoning`) separately selects only the reasoning levels available for the model.
+   * **Legacy gateway:** OpenAI-compatible OMP is available only with explicit `AGY_TRANSPORT=omp`.
 
-3. **🗄️ Изолированный стейт в SQLite WAL (`data/state.db`):**
-   * Настройки, выбранная модель, reasoning, короткий контекст и идентификаторы диалога хранятся отдельно для каждого Telegram User ID.
-   * SQLite остаётся для оперативного состояния; долговременный архив диалогов и факты находятся в SQLite FTS5/BM25.
+3. **🗄️ Isolated SQLite WAL state (`data/state.db`):**
+   * Settings, selected model, reasoning, short-term context, and conversation identifiers are stored separately for each Telegram User ID.
+   * SQLite remains the operational state store; the long-term conversation archive and facts are stored in SQLite FTS5/BM25.
 
-4. **🧠 Долговременная память SQLite FTS5/BM25:**
-   * Дополнения до завершения генерации объединяются в один ответ. В фоне создаётся краткое саммари пользователя в `memory.db`; полная история остаётся для FTS5/BM25. Живая AGY-сессия не сбрасывается для сжатия памяти.
-   * Отдельное хранилище каждого пользователя содержит архив Telegram, извлечённые факты и портрет, обновляемый моделью через MCP; `/recall` выполняет лексический поиск FTS5/BM25; embeddings не используются.
-   * `/debug` временно отключает новые записи в память, `/forget confirm` удаляет личную память и короткий контекст. Подробности и ограничения — в [документации SQLite FTS5/BM25](docs/memory.md).
+4. **🧠 Long-term SQLite FTS5/BM25 memory:**
+   * Follow-up messages received before generation completes are combined into one response. A brief user summary is created in `memory.db` in the background; full history remains available for FTS5/BM25. The live AGY session is not reset for memory compression.
+   * Each user's separate store contains the Telegram archive, extracted facts, and a portrait updated by the model through MCP; `/recall` performs lexical FTS5/BM25 search; embeddings are not used.
+   * `/debug` temporarily disables new memory writes; `/forget confirm` deletes personal memory and short-term context. Details and limitations are in the [SQLite FTS5/BM25 documentation](docs/memory.md).
 
-5. **🎭 Эмоциональное ядро, стикеры и медиа:**
-   * Эмоциональное состояние и адаптивный стиль общения работают отдельно от пользовательского портрета в SQLite FTS5/BM25.
-   * Стикеры и Premium Emoji выбираются по описаниям из дефолтных каталогов и пользовательской базы; поддерживаются реакции, RP-действия и потоковая отправка файлов.
+5. **🎭 Emotional core, stickers, and media:**
+   * Emotional state and adaptive communication style operate separately from the user portrait in SQLite FTS5/BM25.
+   * Stickers and Premium Emoji are selected using descriptions from default catalogs and the user database; reactions, RP actions, and streamed file delivery are supported.
 
-6. **📢 Публикация постов в Telegram:**
-   * Owner-only MCP-мост к Bot API формирует пост с превью-картинкой, отправляет черновик владельцу, затем отдельный комментарий-reply и пересылает фото в канал.
-   * Изображения ищутся в Pinterest и выбираются по контакт-листу; повторное использование URL отслеживается в локальном реестре. Текущий и исходный стиль постов находятся в отдельных разделах [`PERSONA.md`](PERSONA.md).
-   * Для вызовов требуется отдельно зарегистрировать `geminka-bot-api` в MCP-настройках `agy` CLI; конфигурация и токены в Git не хранятся.
+6. **📢 Publishing Telegram posts:**
+   * An owner-only MCP bridge to the Bot API builds a post with a preview image, sends a draft to the owner, then a separate reply comment, and forwards the photo to a channel.
+   * Images are searched on Pinterest and selected using a contact sheet; URL reuse is tracked in a local registry. Current and original posting styles are in separate sections of [`PERSONA.md`](PERSONA.md).
+   * Calls require separately registering `geminka-bot-api` in the `agy` CLI MCP settings; configuration and tokens are not stored in Git.
 
 ---
 
-## 📁 Структура проекта
+## 📁 Project structure
 
 ```
 geminka-agent/
 ├── app/
-│   ├── core/               # Настройки, SQLite, контекст, файлы, безопасность
-│   ├── engines/            # Эмоциональное ядро, адаптация и RP-движок
-│   ├── services/           # agy/OMP, SQLite FTS5/BM25, Bot API/MCP, стикеры и стриминг
-│   ├── bot/                # Хендлеры, middleware и Telegram-команды
+│   ├── core/               # Settings, SQLite, context, files, security
+│   ├── engines/            # Emotional core, adaptation, and RP engine
+│   ├── services/           # agy/OMP, SQLite FTS5/BM25, Bot API/MCP, stickers, and streaming
+│   ├── bot/                # Handlers, middleware, and Telegram commands
 │   ├── healthcheck.py      # Docker healthcheck
-│   └── main.py             # Инициализация и запуск бота
+│   └── main.py             # Bot initialization and startup
 ├── data/
-│   ├── default_stickers.json # Описания встроенных стикеров
-│   ├── default_emojis.json   # Описания встроенных Premium Emoji
-│   └── *.example.json        # Примеры runtime-данных
-├── docs/memory.md       # Устройство и команды долговременной памяти
+│   ├── default_stickers.json # Built-in sticker descriptions
+│   ├── default_emojis.json   # Built-in Premium Emoji descriptions
+│   └── *.example.json        # Example runtime data
+├── docs/memory.md       # Long-term memory design and commands
 ├── scripts/
-│   ├── select_post_image.py # Поиск и контакт-лист изображений для поста
-│   └── start.sh             # Запуск бота из пользовательского systemd-сервиса
-├── tests/                  # Автоматические тесты
-├── main.py                 # Корневая точка входа приложения
-├── run.sh                  # Настройка и запуск через uv/systemd --user
-├── Dockerfile              # Docker-образ без установки agy CLI
-├── docker-compose.yml      # Оркестрация контейнера
-├── pyproject.toml          # Зависимости и конфигурация инструментов
-└── PERSONA.md        # Основные инструкции и образ Коломбины
+│   ├── select_post_image.py # Image search and contact sheet for posts
+│   └── start.sh             # Bot startup from a user systemd service
+├── tests/                  # Automated tests
+├── main.py                 # Root application entry point
+├── run.sh                  # Setup and startup through uv/systemd --user
+├── Dockerfile              # Docker image without agy CLI installation
+├── docker-compose.yml      # Container orchestration
+├── pyproject.toml          # Dependencies and tool configuration
+└── PERSONA.md        # Core instructions and Columbina's persona
 ```
 
 ---
 
-## 🚀 Быстрый старт
+## 🚀 Quick start
 
-### 1. Клонирование и настройка окружения
+### 1. Cloning and environment setup
 
 ```bash
 git clone https://github.com/SkrudjReal/geminka-agent.git
 cd geminka-agent
 
-# Копируем шаблон переменных окружения
+# Copy the environment variable template
 cp .env.example .env
 ```
 
-Укажи в `.env` токен от @BotFather, свой числовой Telegram ID и путь к `agy` CLI:
+Set the token from @BotFather, your numeric Telegram ID, and the path to the `agy` CLI in `.env`:
 
 ```env
 TELEGRAM_BOT_TOKEN=123456789:AA...
@@ -145,21 +145,21 @@ DEFAULT_MODEL=google-antigravity/gemini-3.8-flash
 REASONING_EFFORT=high
 ```
 
-Перед запуском установи и авторизуй `agy` CLI от того же Linux-пользователя, под которым будет работать бот. Проверить доступность можно командой `agy models`.
+Before starting, install and authenticate the `agy` CLI as the same Linux user that will run the bot. Check availability with `agy models`.
 
-### 2. Запуск через `uv` (Рекомендуется)
+### 2. Running with `uv` (recommended)
 
 ```bash
-# Синхронизация зависимостей
+# Synchronize dependencies
 uv sync --frozen
 
-# Запуск бота в текущем терминале
+# Start the bot in the current terminal
 uv run python main.py
-# Или настройка пользовательского systemd-сервиса
+# Or configure a user systemd service
 ./run.sh
 ```
 
-`run.sh` создаёт сервис по имени папки проекта: `geminka-agent.service`, `geminka-agent2.service`. При занятом имени другой папкой добавляется цифра (`geminka-agent1.service`); повторный запуск переиспользует сервис этой папки. Старый `geminka.service` переносится только если указывает на этот проект. Чужие процессы не останавливаются. Скрипт не устанавливает и не авторизует `agy` CLI. Фактическое имя выводится при запуске; подставь его ниже при наличии суффикса:
+`run.sh` creates a service named after the project directory: `geminka-agent.service`, `geminka-agent2.service`. If another directory already uses the name, a number is added (`geminka-agent1.service`); reruns reuse this directory's service. The old `geminka.service` is migrated only if it points to this project. Other processes are not stopped. The script does not install or authenticate the `agy` CLI. The actual name is printed at startup; substitute it below if it has a suffix:
 
 ```bash
 systemctl --user status geminka-agent.service
@@ -167,76 +167,76 @@ journalctl --user -u geminka-agent.service -f
 systemctl --user restart geminka-agent.service
 ```
 
-Для нескольких копий нужны **разные BotFather-токены** и отдельные `.env`, `data/`, `downloads/`: не связывай runtime-папки симлинками и не копируй чужую личную память. Повторный локальный запуск одного bot ID блокируется, включая ручной запуск. Блокировка не охватывает другой сервер или контейнер с отдельным `/tmp`. Состояние AGY хранится отдельно в `data/agy_sandbox/` даже при `/sandbox off`; Bubblewrap нужен для обоих режимов. Авторизация и квоты одного AGY-аккаунта общие. Legacy OMP — внешний сервер: для независимости нужны отдельные gateway URL/порты.
+Multiple copies require **different BotFather tokens** and separate `.env`, `data/`, and `downloads/` locations: do not symlink runtime directories or copy someone else's personal memory. A second local instance with the same bot ID is blocked, including manual launches. This lock does not cover another server or a container with a separate `/tmp`. AGY state is stored separately in `data/agy_sandbox/` even with `/sandbox off`; Bubblewrap is required for both modes. Authentication and quotas for a single AGY account are shared. Legacy OMP is an external server: independence requires separate gateway URLs/ports.
 
-### 3. Запуск в Docker
+### 3. Running in Docker
 
 ```bash
 docker compose up -d --build
 docker compose logs -f geminka-agent
 ```
 
-Текущий Docker-образ не устанавливает `agy` CLI. В контейнере используй `AGY_TRANSPORT=omp` с доступным из контейнера OMP endpoint либо самостоятельно настрой `agy` CLI и его авторизацию внутри контейнера.
+The current Docker image does not install the `agy` CLI. Inside a container, use `AGY_TRANSPORT=omp` with an OMP endpoint accessible from the container, or configure the `agy` CLI and its authentication inside the container yourself.
 
-Legacy OMP не обеспечивает эту файловую изоляцию: с sandbox ON генерация через OMP отклоняется. Для OMP владелец должен явно выполнить `/sandbox off`; изоляцию внешнего сервера настраивают отдельно.
+Legacy OMP does not provide this filesystem isolation: generation through OMP is rejected with sandbox ON. For OMP, the owner must explicitly run `/sandbox off`; isolation of the external server is configured separately.
 
 ---
 
-## 💬 Команды управления
+## 💬 Control commands
 
-| Команда | Описание |
+| Command | Description |
 | :--- | :--- |
-| `/start`, `/help` | Приветствие Коломбины и справка |
-| `/model` | Актуальные модели AGY без дублирования уровней мышления (только владелец) |
-| `/reasoning` | Настройка глубины рассуждений (`low`, `medium`, `high`; только владелец) |
-| `/mood` | Текущее эмоциональное состояние и уровень отношений |
-| `/memory` | Просмотр сохранённых фактов и долговременной памяти |
-| `/remember <факт>` | Запись факта в SQLite FTS5/BM25 |
-| `/portrait` | Просмотр текущего портрета пользователя |
-| `/recall <вопрос>` | Поиск FTS5/BM25 по архиву воспоминаний |
-| `/forget confirm` | Удаление личной памяти и короткого контекста |
-| `/debug [on\|off\|status]` | Временно отключить новые записи в память |
-| `/sandbox [on\|off\|status]` | Переключить файловую песочницу для всего бота (только владелец; по умолчанию ON) |
-| `/new` (`/reset`) | Сброс короткого контекста и live-сессии |
-| `/conv` | Управление диалогом; импорт Conversation ID доступен в legacy OMP |
-| `/topic` (`/topics`) | Подключение форум-топиков без префикса (только владелец) |
-| `/chats` | Меню групп: добавить по ID/@username/ссылке, список, отключение (только владелец) |
-| `/prefix [список\|reset]` | Префиксы групп через запятую; по умолчанию «коломбина», «клумба» (только владелец) |
-| `/rp` | Справочник интерактивных RP-действий |
-| `/status` | Диагностика транспорта, памяти и системного состояния |
+| `/start`, `/help` | Columbina's greeting and help |
+| `/model` | Current AGY models without duplicate reasoning levels (owner only) |
+| `/reasoning` | Configure reasoning depth (`low`, `medium`, `high`; owner only) |
+| `/mood` | Current emotional state and relationship level |
+| `/memory` | View saved facts and long-term memory |
+| `/remember <fact>` | Save a fact in SQLite FTS5/BM25 |
+| `/portrait` | View the current user portrait |
+| `/recall <question>` | FTS5/BM25 search of the memory archive |
+| `/forget confirm` | Delete personal memory and short-term context |
+| `/debug [on\|off\|status]` | Temporarily disable new memory writes |
+| `/sandbox [on\|off\|status]` | Toggle the filesystem sandbox for the entire bot (owner only; ON by default) |
+| `/new` (`/reset`) | Reset short-term context and the live session |
+| `/conv` | Conversation management; importing a Conversation ID is available in legacy OMP |
+| `/topic` (`/topics`) | Connect forum topics without a prefix (owner only) |
+| `/chats` | Group menu: add by ID/@username/link, list, disable (owner only) |
+| `/prefix [list\|reset]` | Comma-separated group prefixes; defaults: `коломбина`, `клумба` (owner only) |
+| `/rp` | Interactive RP action reference |
+| `/status` | Transport, memory, and system diagnostics |
 
-В группе владелец может написать `/chats add`, а в личке — `/chats add -1001234567890` или воспользоваться кнопкой добавления. Для обращения нужен префикс в начале текста/подписи: `коломбина привет`, `клумба, привет`. Реплай не обходит префикс. `/prefix астра, муза` заменяет список для всех обычных групп, `/prefix reset` возвращает стандартные. Подключённые через `/topic` топики отвечают без префикса, даже если группа также включена через `/chats`. Участники должны проходить `TELEGRAM_ALLOWED_USERS` (либо явно включённый `TELEGRAM_ALLOW_ALL_USERS`); настройки и кнопки доступны только владельцу. В группах используются модель/reasoning владельца и отдельный контекст по пользователю/чату/топику, без извлечения личной памяти SQLite FTS5/BM25. У других участников файловая запись AGY заблокирована, даже при `/sandbox off`. Это не запрет чтения файлов/сети: не включай публичный доступ для недоверенных пользователей без дополнительной изоляции. Реестр находится в игнорируемом `data/active_topics.json`.
+In a group, the owner can send `/chats add`; in private, use `/chats add -1001234567890` or the add button. Addressing the bot requires a prefix at the start of the text/caption: `коломбина привет`, `клумба, привет` (“Columbina, hi”; “Klumba, hi”). A reply does not bypass the prefix. `/prefix астра, муза` replaces the list for all regular groups; `/prefix reset` restores the defaults. Topics connected through `/topic` respond without a prefix, even if the group is also enabled through `/chats`. Participants must pass `TELEGRAM_ALLOWED_USERS` (or explicitly enabled `TELEGRAM_ALLOW_ALL_USERS`); settings and buttons are owner-only. Groups use the owner's model/reasoning and separate context per user/chat/topic, without retrieving personal SQLite FTS5/BM25 memory. AGY file writes are blocked for other participants, even with `/sandbox off`. This does not prohibit file/network reads: do not enable public access for untrusted users without additional isolation. The registry is stored in the ignored `data/active_topics.json`.
 
-Для получения обычных сообщений в группе сделай бота администратором либо отключи Privacy Mode через BotFather (`/setprivacy`) и пере-добавь его в группу. Иначе Telegram может не доставлять обращения с текстовым префиксом.
+To receive regular group messages, make the bot an administrator or disable Privacy Mode through BotFather (`/setprivacy`) and re-add it to the group. Otherwise Telegram may not deliver messages addressed with a text prefix.
 
 ---
 
-## 🧪 Тестирование и качество кода
+## 🧪 Testing and code quality
 
 ```bash
-# Запуск тестов
+# Run tests
 uv run pytest
 
-# Проверка линтером Ruff
+# Check with the Ruff linter
 uv run ruff check .
 
-# Проверка синтаксиса bash
+# Check bash syntax
 bash -n run.sh scripts/start.sh
 ```
 
-Локальные тесты не проверяют авторизацию `agy`, доступность Telegram, OMP или Pinterest в конкретном окружении.
+Local tests do not verify `agy` authentication or Telegram, OMP, or Pinterest availability in a particular environment.
 
 ---
 
-## 📜 Лицензия
+## 📜 License
 
-Проект распространяется под открытой лицензией [MIT](LICENSE).
+The project is distributed under the open-source [MIT](LICENSE) license.
 
 <div align="center">
-  <i>С любовью, твоя Коломбина 🌸</i>
+  <i>With love, your Columbina 🌸</i>
 </div>
 
-# Память SQLite FTS5/BM25
+# SQLite FTS5/BM25 memory
 
-Постоянный архив Telegram, поиск FTS5/BM25 и портрет пользователя через MCP:
-[настройка, миграция и команды](docs/memory.md).
+Persistent Telegram archive, FTS5/BM25 search, and a user portrait through MCP:
+[setup, migration, and commands](docs/memory.md).
