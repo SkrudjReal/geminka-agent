@@ -12,7 +12,7 @@
 [![uv](https://img.shields.io/badge/uv-Fast%20Packaging-DE5FE9?style=for-the-badge&logo=astral&logoColor=white)](https://docs.astral.sh/uv/)
 [![SQLite WAL](https://img.shields.io/badge/SQLite-WAL%20State-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
 [![Tests](https://img.shields.io/badge/Tests-64%20Passed-4c1?style=for-the-badge&logo=pytest&logoColor=white)](https://pytest.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg?style=for-the-badge)](LICENSE)
 
 </div>
 
@@ -230,7 +230,7 @@ Local tests do not verify `agy` authentication or Telegram, OMP, or Pinterest av
 
 ## 📜 License
 
-The project is distributed under the open-source [MIT](LICENSE) license.
+The project is distributed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
 
 <div align="center">
   <i>With love, your Columbina 🌸</i>
